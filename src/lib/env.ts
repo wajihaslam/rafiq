@@ -41,6 +41,28 @@ export const publicEnv = {
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     ),
   appUrl: () => process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+
+  /**
+   * Where the gateway sends the customer back after a hosted flow.
+   *
+   * Deliberately **not** `appUrl()`. A hosted ReturnUrl is a property of the
+   * merchant's registration at the gateway, not of the machine this process
+   * happens to be running on: JazzCash redirects a real customer's browser, and
+   * `http://localhost:4000` is not somewhere it can send one. Deriving it from
+   * the local origin produces a link that takes the customer's consent at the
+   * operator and then dead-ends on the way back — the consent is granted and
+   * the token is never redeemed.
+   *
+   * So it defaults to production and stays there whatever NEXT_PUBLIC_APP_URL
+   * says. Override only for a deployment genuinely registered under another
+   * origin. Written as a literal process.env read for the same inlining reason
+   * as the values above.
+   */
+  hostedReturnOrigin: () =>
+    (
+      process.env.NEXT_PUBLIC_HOSTED_RETURN_ORIGIN ||
+      "https://rafiq-rafiqapp.vercel.app"
+    ).replace(/[/]+$/, ""),
 };
 
 export type CollectionFlow = "otp" | "non_otp";
