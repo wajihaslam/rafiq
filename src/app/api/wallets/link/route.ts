@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       const url = await gateway.jazzCashRegistrationUrl({
         orderId: orderRef,
         amount: LINK_AMOUNT,
-        returnUrl: `${publicEnv.appUrl()}/pay/jc/return`,
+        returnUrl: `${publicEnv.hostedReturnOrigin()}/pay/jc/return`,
         msisdn,
       });
 
