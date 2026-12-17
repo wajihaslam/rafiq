@@ -6,6 +6,7 @@ import { FieldError } from "@/lib/collection/validate";
 import { GatewayUnreachableError } from "@/lib/collection/client";
 import { classify, codeMessage, customerMessage } from "@/lib/collection/codes";
 import { ConfigurationError, SettingsError } from "@/lib/settings";
+import { NotFoundError, SimpaisaConfigurationError } from "@/lib/simpaisa/config";
 
 export interface ApiOk<T = unknown> {
   ok: true;
@@ -72,8 +73,11 @@ export function handleRouteError(error: unknown) {
    * unlike an unreachable host this cannot have moved money. Saying "awaiting
    * confirmation" here would be a lie that leaves an order pending forever.
    */
-  if (error instanceof ConfigurationError) {
+  if (error instanceof ConfigurationError || error instanceof SimpaisaConfigurationError) {
     return err("NOT_CONFIGURED", error.message, 503);
+  }
+  if (error instanceof NotFoundError) {
+    return err("NOT_FOUND", error.message, 404);
   }
   console.error("[api]", error);
   return err("INTERNAL", "Something went wrong. Please try again.", 500);
