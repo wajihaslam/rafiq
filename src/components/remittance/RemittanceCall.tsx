@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   OPERATIONS,
   PURPOSE_REFERENCE,
+  SAMPLE_INPUT,
   type FieldDef,
   type FieldGroup,
   type OperationId,
@@ -43,7 +44,12 @@ export function RemittanceCall({
   onResult?: (result: RunResult) => void;
 }) {
   const op = OPERATIONS[operation];
-  const [values, setValues] = useState<Record<string, string>>(initialValues ?? {});
+  const sample = SAMPLE_INPUT[operation];
+  // Opens on the sample values, with anything the page passed in on top.
+  const [values, setValues] = useState<Record<string, string>>({
+    ...(sample ?? {}),
+    ...(initialValues ?? {}),
+  });
   const [busy, setBusy] = useState<"preview" | "send" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RunResult | null>(null);
@@ -134,6 +140,28 @@ export function RemittanceCall({
         )}
 
         <div className="flex flex-wrap gap-2">
+          {sample && (
+            <span className="mr-auto flex gap-3 self-center text-xs">
+              <button
+                type="button"
+                className="underline"
+                onClick={() =>
+                  setValues({
+                    ...sample,
+                    ...(initialValues ?? {}),
+                    ...(movesMoney && hasReference && !initialValues?.reference
+                      ? { reference: newReference() }
+                      : {}),
+                  })
+                }
+              >
+                Fill sample data
+              </button>
+              <button type="button" className="underline" onClick={() => setValues({})}>
+                Clear
+              </button>
+            </span>
+          )}
           <button type="button" className="btn-ghost" disabled={busy !== null} onClick={() => run(true)}>
             {busy === "preview" ? "Building…" : "Preview request"}
           </button>

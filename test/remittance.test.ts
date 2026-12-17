@@ -62,3 +62,13 @@ describe("log redaction", () => {
     expect(logged.request!.reference).toBe("r-1");
   });
 });
+
+describe("sample data on the remit forms", () => {
+  it("passes validation as-is, once a reference is added", async () => {
+    const { SAMPLE_INPUT } = await import("@/lib/simpaisa/remittance/operations");
+    for (const id of ["initiate_single", "register", "initiate_double"] as const) {
+      const { errors } = validateInput(OPERATIONS[id], { ...SAMPLE_INPUT[id], reference: "RFQ-TEST-1" });
+      expect(errors, id).toEqual({});
+    }
+  });
+});

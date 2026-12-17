@@ -339,3 +339,52 @@ export const PURPOSE_REFERENCE: { code: string; category: string }[] = [
   { code: "1601", category: "Advertising and/or public relations related expenses" },
   { code: "1602", category: "Freelance payment" },
 ];
+
+/**
+ * Test values the remit forms open with, so a sandbox call needs only small
+ * edits. Taken from the request samples in remit-initiate-single.md and
+ * register-remit.md. The reference is not here: every form generates a fresh
+ * one, because Simpaisa expects each reference to be unique.
+ *
+ * Purpose 1152 is what every doc sample uses, although the reference table
+ * does not list it. Bank 12485 is a Pakistan bank ID, so on a Bangladesh
+ * environment look one up on the Banks screen first.
+ */
+const SAMPLE_PARTIES: Record<string, string> = {
+  remitterName: "Test User",
+  remitterCity: "Karachi",
+  remitterAddress: "Pakistan",
+  remitterContactNo: "55881422",
+  remitterCountryCode: "PK",
+  remitterCurrencyCode: "PKR",
+  remitterNationalId: "1111111111111",
+  remitterNationality: "Pakistani",
+  beneficiaryName: "Test",
+  beneficiaryContactNo: "55881422",
+  beneficiaryAddress: "Pakistan",
+  beneficiaryAccountNo: "0001763189",
+  beneficiaryNationalId: "123456789",
+  beneficiaryNationality: "Pakistani",
+  beneficiaryBankId: "12485",
+  relationWithBeneficiary: "Brother",
+};
+
+export const SAMPLE_INPUT: Partial<Record<OperationId, Record<string, string>>> = {
+  initiate_single: {
+    ...SAMPLE_PARTIES,
+    amount: "10",
+    narration: "testing",
+    purpose: "1152",
+  },
+  register: {
+    ...SAMPLE_PARTIES,
+    // Not in any sample (discrepancy 7): the expected values are undocumented.
+    amlStatus: "Cleared",
+    purpose: "1152",
+  },
+  initiate_double: {
+    amount: "10",
+    narration: "testing",
+    purpose: "1152",
+  },
+};
