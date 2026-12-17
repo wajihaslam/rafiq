@@ -2,10 +2,18 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { ActiveContextForm } from "@/components/console/ActiveContextForm";
+import { EnvironmentsCard } from "@/components/console/EnvironmentsCard";
+import { KindBadge } from "@/components/console/Notice";
 import { GatewaySettingsForm } from "@/components/GatewaySettingsForm";
 import { WebhookCatcherCard } from "@/components/WebhookCatcherCard";
 import { publicEnv } from "@/lib/env";
 import { getGatewayConfigState, readGatewaySettings } from "@/lib/settings";
+import {
+  getActiveContextState,
+  listEnvironments,
+  listMerchants,
+} from "@/lib/simpaisa/config";
 import { getCurrentUser, isAdmin } from "@/lib/supabase/server";
 
 /**
@@ -45,11 +53,17 @@ export default async function SettingsPage() {
     );
   }
 
-  const [effective, row, origin] = await Promise.all([
+  const [effective, row, origin, environments, merchants, remittance] = await Promise.all([
     getGatewayConfigState(),
     readGatewaySettings(),
     requestOrigin(),
+    // An install that has not run migration 0011 yet still gets the page,
+    // so the Collection settings below stay reachable.
+    listEnvironments("remittance").catch(() => null),
+    listMerchants().catch(() => []),
+    getActiveContextState("remittance"),
   ]);
+  const environmentById = new Map((environments ?? []).map((e) => [e.id, e]));
 
   /**
    * Reported separately because the two halves fail independently: a missing
@@ -65,14 +79,87 @@ export default async function SettingsPage() {
   );
 
   return (
-    <div className="max-w-2xl space-y-8">
+    <div className="max-w-3xl space-y-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Configuration</h1>
         <p className="mt-1 text-sm text-slate-500">
-          How this app talks to the Collection gateway. Changes apply to the next
-          call — no redeploy — so they also change where live payments go.
+          How this app talks to Simpaisa and to the mock Collection gateway.
+          Changes apply to the next call — no redeploy — so they also change
+          where live money goes.
         </p>
       </div>
+
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold tracking-tight">Simpaisa · Remittance</h2>
+
+        {environments === null ? (
+          <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+            The Simpaisa tables are missing. Run migration{" "}
+            <code>0011_simpaisa_environments_merchants.sql</code>.
+          </p>
+        ) : (
+          <>
+            <div className="card space-y-3">
+              <h3 className="font-medium">Active environment and merchant</h3>
+              <p className="text-sm text-slate-500">
+                Every Remittance screen calls this environment as this merchant.
+              </p>
+              <ActiveContextForm
+                product="remittance"
+                environments={environments}
+                merchants={merchants}
+                activeEnvironmentId={remittance.environment?.id ?? null}
+                activeMerchantId={remittance.merchant?.id ?? null}
+              />
+            </div>
+
+            <div className="card space-y-3">
+              <h3 className="font-medium">Environments</h3>
+              <EnvironmentsCard product="remittance" environments={environments} />
+            </div>
+
+            <div className="card space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-medium">Merchant profiles</h3>
+                <Link href="/settings/merchants/new" className="btn-ghost">
+                  Add merchant
+                </Link>
+              </div>
+              {merchants.length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  None yet. A profile holds the Merchant ID Simpaisa gave you for one
+                  environment, and its signing key and client certificate.
+                </p>
+              ) : (
+                <ul className="divide-y divide-slate-100 text-sm dark:divide-slate-800">
+                  {merchants.map((m) => {
+                    const env = environmentById.get(m.environment_id);
+                    return (
+                      <li key={m.id} className="flex items-center gap-3 py-2">
+                        {env && <KindBadge kind={env.kind} />}
+                        <Link href={`/settings/merchants/${m.id}`} className="font-medium hover:underline">
+                          {m.name}
+                        </Link>
+                        <span className="text-slate-500">
+                          MID {m.merchant_id}
+                          {env ? ` · ${env.region}` : ""} · {m.remittance_flow} flow
+                        </span>
+                        {remittance.merchant?.id === m.id && (
+                          <span className="ml-auto rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-white">
+                            In use
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </>
+        )}
+      </section>
+
+      <h2 className="text-lg font-semibold tracking-tight">Collection · mock gateway</h2>
 
       {(paymentsMissing.length > 0 || walletsMissing.length > 0) && (
         <div className="space-y-2">
