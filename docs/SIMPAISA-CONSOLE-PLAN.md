@@ -96,7 +96,7 @@ All new tables: RLS enabled; admin `select` policy via the existing `exists (sel
 
 ## API routes (admin-only, `requireAdmin()` + `handleRouteError` from [src/lib/api.ts](src/lib/api.ts))
 
-- `/api/console/environments` (GET, POST custom, PATCH), `/api/console/active` (PUT).
+- `/api/console/environments` (GET, POST custom, PATCH), `/api/console/active` (PUT). Every call names its product; nothing reads or writes across products.
 - `/api/console/merchants` (CRUD), `/api/console/merchants/[id]/keys` (POST generate | import), `/api/console/keys/[id]` (PATCH activate, DELETE), `/api/console/keys/[id]/public.pem` (download).
 - `/api/console/merchants/[id]/certificates` (POST multipart upload), `/api/console/certificates/[id]` (PATCH, DELETE).
 - `/api/remittance/{fx-rate,purposes,register,initiate,inquiry,balance,banks,banks/[code],fetch-account}`. Each accepts `dryRun`, which builds and signs but doesn't send, and so powers the request preview. RSA PKCS#1 v1.5 is deterministic, so the preview and the sent body are byte-identical.
@@ -113,11 +113,12 @@ All new tables: RLS enabled; admin `select` policy via the existing `exists (sel
   - The **hosted return path `/pay/jc/return` and all `/api/*` routes do not move**, because they are registered with the gateway.
   - The ~18 internal links are updated, and `PROTECTED` in [src/middleware.ts](src/middleware.ts) is extended.
   - `/` becomes a small landing page that links to the products.
-- **Configuration** (`/settings`), with sections for:
-  - Environments: presets plus custom, and the active selector.
-  - Merchants: list and form.
-  - `/settings/merchants/[id]`: profile, signing keys (generate/import, fingerprint, download public PEM, activate), Simpaisa public key, client certificates (upload, expiry warning, activate).
-  - The existing Collection (mock) form ([src/components/GatewaySettingsForm.tsx](src/components/GatewaySettingsForm.tsx)) and the webhook catcher card, unchanged.
+- **Settings, one page per product.** Collection and Remittance share no configuration and never appear on the same page.
+  - `/collection/settings`: the mock Collection gateway form ([src/components/GatewaySettingsForm.tsx](src/components/GatewaySettingsForm.tsx)), unchanged. `/settings` redirects here.
+  - `/remittance/settings`: the active environment and merchant, the Remittance environments (presets plus custom) and Remittance merchant profiles.
+  - `/remittance/settings/merchants/[id]`: profile, signing keys (generate/import, fingerprint, download public PEM, activate), Simpaisa public key, client certificates (upload, expiry warning, activate). A merchant on another product's environment is a 404 here.
+  - Disbursement, and real Collection, each get their own `/<product>/settings` the same way.
+  - The webhook catcher is shared by every product, so it sits on `/logs`.
 - **Remittance** (`/remittance`): overview with readiness checks for the active env and merchant (key present, cert present for production, flow) and links to the screens:
   - `/remittance/fx`, `/purposes`, `/initiate` (single), `/double` (register → initiate, carries the reference forward), `/inquiry` (by reference, plus a list of recent `remittances` rows with a re-inquire button), `/balance`, `/banks` (PK listByAccountType + verify account title; BD list → by code/routing no).
   - The initiate forms pick purposes and bank IDs from live lookups, with the reference auto-generated and editable.

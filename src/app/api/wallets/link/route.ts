@@ -5,7 +5,7 @@
  * we answer with a redirect URL instead of a transaction.
  *
  * Easypaisa runs one of two sequences, and which one is a property of the
- * gateway rather than a preference (see `tokenizationSequence` in /settings):
+ * gateway rather than a preference (see `tokenizationSequence` in /collection/settings):
  *
  *   initiate_verify  §2 as documented — initiate sends the OTP, verify redeems
  *                    it and mints the sourceId.

@@ -49,8 +49,13 @@ export default async function RootLayout({
               )}
               {admin && (
                 <>
-                  <Link href="/settings" className="hover:underline">
-                    Configuration
+                  {/* One settings page per product: Collection and Remittance
+                      share no configuration. */}
+                  <Link href="/collection/settings" className="hover:underline">
+                    Collection settings
+                  </Link>
+                  <Link href="/remittance/settings" className="hover:underline">
+                    Remittance settings
                   </Link>
                   <Link href="/logs" className="hover:underline">
                     API Logs

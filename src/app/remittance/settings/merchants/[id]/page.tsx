@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function MerchantPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await getCurrentUser();
-  if (!user) redirect(`/login?next=/settings/merchants/${id}`);
+  if (!user) redirect(`/login?next=/remittance/settings/merchants/${id}`);
   if (!(await isAdmin(user.id))) return <NotAdmin title="Merchant profile" />;
 
   const merchant = await getMerchant(id).catch((error) => {
@@ -21,25 +21,23 @@ export default async function MerchantPage({ params }: { params: Promise<{ id: s
   });
   const environments = await listEnvironments("remittance");
   const environment = environments.find((e) => e.id === merchant.environment_id);
+  // A merchant on another product's environment does not belong on this page.
+  if (!environment) notFound();
 
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <Link href="/settings" className="text-sm text-slate-500 hover:underline">
-          ← Configuration
+        <Link href="/remittance/settings" className="text-sm text-slate-500 hover:underline">
+          ← Remittance settings
         </Link>
         <h1 className="mt-1 flex items-center gap-3 text-2xl font-semibold tracking-tight">
           {merchant.name}
-          {environment && <KindBadge kind={environment.kind} />}
+          <KindBadge kind={environment.kind} />
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           MID <code>{merchant.merchant_id}</code>
-          {environment && (
-            <>
-              {" "}
-              on <span className="font-mono">{environment.base_url}</span>
-            </>
-          )}
+          {" "}
+          on <span className="font-mono">{environment.base_url}</span>
         </p>
       </div>
 

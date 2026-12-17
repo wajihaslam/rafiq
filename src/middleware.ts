@@ -8,7 +8,7 @@ import { publicEnv } from "@/lib/env";
  * renders for signed-out visitors, swapping the subscribe control for a sign-in
  * link. The API routes behind it still require a user.
  */
-const PROTECTED = ["/orders", "/wallets", "/pay", "/settings", "/logs"];
+const PROTECTED = ["/orders", "/wallets", "/pay", "/collection/settings", "/remittance", "/logs"];
 
 /**
  * Refreshes the Supabase session cookie on every request — Server Components

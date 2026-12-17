@@ -2,7 +2,7 @@
  * Runtime gateway configuration.
  *
  * Three values — merchant id, flow and the Payment API base URL — are editable
- * at runtime from /settings instead of only through the environment. Everything
+ * at runtime from /collection/settings instead of only through the environment. Everything
  * else (merchant key, secrets, headers) stays in `serverEnv`.
  *
  * The database is the home for these: `gateway_settings` alone is enough to run
@@ -10,7 +10,7 @@
  * bootstrap fallback now — an unset variable is a normal state, not an error.
  *
  * A value that is missing from *both* is reported as a configuration gap
- * pointing at /settings, and only at the moment a gateway call actually needs
+ * pointing at /collection/settings, and only at the moment a gateway call actually needs
  * it. Nothing throws at import or on a page render, so the settings page can
  * always be reached to fix the gap — which is the whole point.
  */
@@ -144,7 +144,7 @@ export class ConfigurationError extends Error {
   constructor(readonly missing: ConfigField[]) {
     const names = missing.map((f) => FIELD_LABELS[f]).join(", ");
     super(
-      `The Collection gateway is not configured yet — missing: ${names}. An administrator can set this on the Configuration page.`,
+      `The Collection gateway is not configured yet — missing: ${names}. An administrator can set this on the Collection settings page.`,
     );
     this.name = "ConfigurationError";
   }

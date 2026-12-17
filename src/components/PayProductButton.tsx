@@ -47,7 +47,7 @@ export function PayProductButton({
     return (
       <span
         className="btn-ghost cursor-not-allowed opacity-60"
-        title="No payment flow is configured yet — an administrator can set one on the Configuration page."
+        title="No payment flow is configured yet — an administrator can set one on the Collection settings page."
       >
         Payments off
       </span>

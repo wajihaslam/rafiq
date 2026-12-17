@@ -32,7 +32,7 @@ export function WebhookCatcherCard({ url }: { url: string }) {
         body: JSON.stringify({
           source: "settings-page",
           sentAt: new Date().toISOString(),
-          note: "Test payload from the Configuration page.",
+          note: "Test payload from the API log page.",
         }),
       });
       setNotice(

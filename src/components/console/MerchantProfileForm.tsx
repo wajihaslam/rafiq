@@ -60,7 +60,7 @@ export function MerchantProfileForm({
       setNotice({ tone: "info", text: "Merchant saved." });
       router.refresh();
     } else {
-      router.push(`/settings/merchants/${result.data.id}`);
+      router.push(`/remittance/settings/merchants/${result.data.id}`);
     }
   }
 
@@ -72,7 +72,7 @@ export function MerchantProfileForm({
       setNotice({ tone: "error", text: result.message });
       return;
     }
-    router.push("/settings");
+    router.push("/remittance/settings");
     router.refresh();
   }
 

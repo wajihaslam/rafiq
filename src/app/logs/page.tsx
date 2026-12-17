@@ -1,15 +1,33 @@
+import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ApiLogControls } from "@/components/ApiLogControls";
 import { ApiLogEntry } from "@/components/ApiLogEntry";
+import { WebhookCatcherCard } from "@/components/WebhookCatcherCard";
 import { listApiLogLabels, listApiLogs, type ApiLogDirection } from "@/lib/api-logs";
+import { publicEnv } from "@/lib/env";
 import { getCurrentUser, isAdmin } from "@/lib/supabase/server";
 
 /** A log that is a page-cache behind is worse than no log. */
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 50;
+
+/**
+ * The origin this page was actually served from, so the catcher URL is right
+ * on localhost, on a tunnel and on a preview deployment alike.
+ * `NEXT_PUBLIC_APP_URL` is only the fallback, for when the proxy headers are
+ * missing.
+ */
+async function requestOrigin(): Promise<string> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (!host) return publicEnv.appUrl().replace(/\/+$/, "");
+  const proto =
+    h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -48,7 +66,7 @@ export default async function LogsPage({
   const userKey = one(params.userKey) || undefined;
   const page = Math.max(Number(one(params.page)) || 1, 1);
 
-  const [{ rows, total }, labels] = await Promise.all([
+  const [{ rows, total }, labels, origin] = await Promise.all([
     listApiLogs({
       direction,
       label,
@@ -59,6 +77,7 @@ export default async function LogsPage({
       offset: (page - 1) * PAGE_SIZE,
     }),
     listApiLogLabels(),
+    requestOrigin(),
   ]);
 
   const pages = Math.max(Math.ceil(total / PAGE_SIZE), 1);
@@ -86,16 +105,16 @@ export default async function LogsPage({
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">API call log</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Every request this app sends to the Collection gateway, and every
-          webhook sent to us — the catcher, the postback endpoint and the
+          Every request this app sends to a gateway, for every product, and
+          every webhook sent to us — the catcher, the postback endpoint and the
           gateway&apos;s return URLs alike. Newest first, searchable by
-          transaction id and user key.{" "}
-          <Link href="/settings" className="underline">
-            Configuration
-          </Link>{" "}
-          has the catcher URL.
+          transaction id and user key.
         </p>
       </div>
+
+      {/* Shared by every product, so it lives with the log it writes to
+          rather than on one product's settings page. */}
+      <WebhookCatcherCard url={`${origin}/api/webhooks/catch`} />
 
       <div className="card space-y-4">
         <form className="flex flex-wrap items-end gap-3" action="/logs">
@@ -216,7 +235,7 @@ export default async function LogsPage({
             !search &&
             !transactionId &&
             !userKey
-              ? "Nothing logged yet. Make a payment, or POST to the webhook catcher URL on the Configuration page."
+              ? "Nothing logged yet. Make a payment, or POST to the webhook catcher URL above."
               : "No calls match these filters."}
           </p>
         ) : (

@@ -14,7 +14,7 @@ export default async function NewMerchantPage({
   searchParams: Promise<{ environment?: string }>;
 }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/settings/merchants/new");
+  if (!user) redirect("/login?next=/remittance/settings/merchants/new");
   if (!(await isAdmin(user.id))) return <NotAdmin title="New merchant" />;
 
   const [{ environment }, all] = await Promise.all([
@@ -29,8 +29,8 @@ export default async function NewMerchantPage({
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <Link href="/settings" className="text-sm text-slate-500 hover:underline">
-          ← Configuration
+        <Link href="/remittance/settings" className="text-sm text-slate-500 hover:underline">
+          ← Remittance settings
         </Link>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">New merchant profile</h1>
         <p className="mt-1 text-sm text-slate-500">

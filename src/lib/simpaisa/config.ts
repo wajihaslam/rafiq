@@ -42,7 +42,7 @@ export class SimpaisaConfigurationError extends Error {
     readonly missing: string[],
   ) {
     super(
-      `${product.charAt(0).toUpperCase()}${product.slice(1)} is not configured yet. Missing: ${missing.join(", ")}. An administrator can set this on the Configuration page.`,
+      `${product.charAt(0).toUpperCase()}${product.slice(1)} is not configured yet. Missing: ${missing.join(", ")}. An administrator can set this on the ${product} settings page.`,
     );
     this.name = "SimpaisaConfigurationError";
   }
@@ -290,7 +290,7 @@ export async function deleteMerchant(id: string): Promise<void> {
 
 /**
  * What a product's screens are pointed at right now, gaps included. Never
- * throws for a gap, so the Configuration page can always render to fix one.
+ * throws for a gap, so the settings page can always render to fix one.
  */
 export const getActiveContextState = cache(
   async (product: SimpaisaProduct): Promise<ActiveContextState> => {
