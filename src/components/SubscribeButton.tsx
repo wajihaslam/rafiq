@@ -56,7 +56,7 @@ export function SubscribeButton({
     }
 
     if (payload.data.orderId) {
-      router.push(`/orders/${payload.data.orderId}`);
+      router.push(`/collection/payments/${payload.data.orderId}`);
       return;
     }
     router.refresh();

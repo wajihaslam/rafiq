@@ -154,7 +154,7 @@ export function SavedWalletList({ wallets }: { wallets: WalletRow[] }) {
                       className="flex flex-wrap items-center gap-3 px-3 py-2.5"
                     >
                       <Link
-                        href={`/orders/${charge.orderId}`}
+                        href={`/collection/payments/${charge.orderId}`}
                         className="min-w-32 flex-1 text-sm hover:underline"
                       >
                         {charge.orderRef}

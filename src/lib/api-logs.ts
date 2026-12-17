@@ -71,6 +71,9 @@ export interface ApiLogInput {
   durationMs?: number | null;
   error?: string | null;
   userId?: string | null;
+  /** Which product the call belongs to. Collection calls leave it unset. */
+  product?: string | null;
+  merchantProfileId?: string | null;
 }
 
 /**
@@ -92,7 +95,26 @@ const REDACTED_KEYS = [
   "signature",
   "otp",
   "cookie",
+  "pem",
+  "passphrase",
+  "pfx",
 ];
+
+/**
+ * Personal identifiers in remittance bodies. Not secrets, but nothing the log
+ * needs in full: the last four digits are enough to tell two calls apart.
+ */
+const MASKED_KEYS = [
+  "remitternationalid",
+  "beneficiarynationalid",
+  "beneficiaryaccountno",
+  "customeraccount",
+];
+
+function mask(value: unknown): Json {
+  const text = String(value ?? "");
+  return text.length <= 4 ? "••••" : `••••${text.slice(-4)}`;
+}
 
 /**
  * Exempt from the substring rule above, and it has to be an exemption rather
@@ -139,7 +161,11 @@ function sanitise(value: unknown, depth = 0): Json {
   if (typeof value === "object") {
     const out: Record<string, Json> = {};
     for (const [key, inner] of Object.entries(value as Record<string, unknown>)) {
-      out[key] = isRedacted(key) ? REDACTED : sanitise(inner, depth + 1);
+      out[key] = isRedacted(key)
+        ? REDACTED
+        : MASKED_KEYS.includes(key.toLowerCase())
+          ? mask(inner)
+          : sanitise(inner, depth + 1);
     }
     return out;
   }
@@ -194,7 +220,7 @@ export function bodyToJson(value: unknown): Json {
  * body in the table for every search.
  */
 const TRANSACTION_ID_KEYS = ["transactionid", "txnid"];
-const USER_KEY_KEYS = ["userkey", "orderid"];
+const USER_KEY_KEYS = ["userkey", "orderid", "reference"];
 
 /**
  * Depth-first search for the first non-empty string under any of `keys`.
@@ -266,6 +292,10 @@ export async function logApiCall(input: ApiLogInput): Promise<void> {
         user_id: input.userId ?? null,
         transaction_id: firstOf(bodies, TRANSACTION_ID_KEYS),
         user_key: firstOf(bodies, USER_KEY_KEYS),
+        // Only sent when set, so Collection logging keeps working on a
+        // database that has not run migration 0012 yet.
+        ...(input.product ? { product: input.product } : {}),
+        ...(input.merchantProfileId ? { merchant_profile_id: input.merchantProfileId } : {}),
       });
 
     if (error) console.warn("[api-logs] could not record call:", error.message);

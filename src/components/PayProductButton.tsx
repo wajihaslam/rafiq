@@ -37,7 +37,7 @@ export function PayProductButton({
     // Link, not <a>: a full document reload here throws away the shop listing
     // the customer is standing on.
     return (
-      <Link href="/login?next=/" className="btn-primary">
+      <Link href="/login?next=/collection" className="btn-primary">
         Sign in to pay
       </Link>
     );
@@ -47,7 +47,7 @@ export function PayProductButton({
     return (
       <span
         className="btn-ghost cursor-not-allowed opacity-60"
-        title="No payment flow is configured yet — an administrator can set one on the Configuration page."
+        title="No payment flow is configured yet — an administrator can set one on the Collection settings page."
       >
         Payments off
       </span>
@@ -64,7 +64,7 @@ export function PayProductButton({
           product={product}
           flow={flow}
           onClose={() => setOpen(false)}
-          onDone={(orderId) => router.push(`/orders/${orderId}`)}
+          onDone={(orderId) => router.push(`/collection/payments/${orderId}`)}
         />
       )}
     </>

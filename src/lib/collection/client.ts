@@ -70,7 +70,7 @@ export class GatewayUnreachableError extends Error {
 
 /**
  * Base URL and merchant id are resolved per call, not at module load: both are
- * runtime-configurable from /settings (falling back to the environment), so
+ * runtime-configurable from /collection/settings (falling back to the environment), so
  * reading them once would pin the process to whatever was set at boot.
  *
  * The configured base URL is used **verbatim** — it already includes the

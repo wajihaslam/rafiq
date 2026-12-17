@@ -150,4 +150,23 @@ export const serverEnv = {
 
   postbackSecret: () => required("COLLECTION_POSTBACK_SECRET"),
   cronSecret: () => required("CRON_SECRET"),
+
+  /**
+   * Simpaisa key-encryption key: 32 random bytes, base64. Encrypts private
+   * signing keys and client-certificate keys at rest (AES-256-GCM). Losing it
+   * makes every stored private key unreadable, so keep a copy somewhere safe.
+   * Read lazily: only generating, importing or using a key needs it.
+   */
+  simpaisaKek: (): string | undefined => process.env.SIMPAISA_KEK?.trim() || undefined,
+  /** Bumped when the KEK is rotated; older blobs read `SIMPAISA_KEK_V<n>`. */
+  simpaisaKekVersion: (): number => Number(process.env.SIMPAISA_KEK_VERSION?.trim() || "1"),
+  simpaisaKekFor: (version: number): string | undefined =>
+    process.env[`SIMPAISA_KEK_V${version}`]?.trim() || undefined,
+  /**
+   * Optional HTTP CONNECT proxy for a fixed egress IP, if Simpaisa production
+   * whitelists IPs. Designed for but not built yet: setting it makes calls
+   * refuse rather than silently go out from a different IP.
+   */
+  simpaisaEgressProxyUrl: (): string | undefined =>
+    process.env.SIMPAISA_EGRESS_PROXY_URL?.trim() || undefined,
 };

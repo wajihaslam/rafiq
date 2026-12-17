@@ -6,6 +6,8 @@ import { FieldError } from "@/lib/collection/validate";
 import { GatewayUnreachableError } from "@/lib/collection/client";
 import { classify, codeMessage, customerMessage } from "@/lib/collection/codes";
 import { ConfigurationError, SettingsError } from "@/lib/settings";
+import { VaultError } from "@/lib/crypto/vault";
+import { NotFoundError, SimpaisaConfigurationError } from "@/lib/simpaisa/config";
 
 export interface ApiOk<T = unknown> {
   ok: true;
@@ -72,8 +74,27 @@ export function handleRouteError(error: unknown) {
    * unlike an unreachable host this cannot have moved money. Saying "awaiting
    * confirmation" here would be a lie that leaves an order pending forever.
    */
-  if (error instanceof ConfigurationError) {
+  if (error instanceof ConfigurationError || error instanceof SimpaisaConfigurationError) {
     return err("NOT_CONFIGURED", error.message, 503);
+  }
+  // A missing or wrong SIMPAISA_KEK. Nothing was stored or sent.
+  if (error instanceof VaultError) {
+    return err("KEY_VAULT", error.message, 503);
+  }
+  if (error instanceof NotFoundError) {
+    return err("NOT_FOUND", error.message, 404);
+  }
+  // A table or column the code expects is missing: a migration has not run.
+  if (
+    error instanceof Error &&
+    /(relation|column) .* does not exist|Could not find the .* (table|column)/i.test(error.message)
+  ) {
+    console.error("[api]", error);
+    return err(
+      "MIGRATION_MISSING",
+      "The database is behind the code. Run the latest migration in supabase/migrations/ (0012 for keys, certificates and remittances).",
+      503,
+    );
   }
   console.error("[api]", error);
   return err("INTERNAL", "Something went wrong. Please try again.", 500);
