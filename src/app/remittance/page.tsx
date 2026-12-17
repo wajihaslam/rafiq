@@ -3,7 +3,10 @@ import { redirect } from "next/navigation";
 
 import { NotAdmin } from "@/components/console/NotAdmin";
 import { KindBadge } from "@/components/console/Notice";
+import { serverEnv } from "@/lib/env";
+import { listClientCertificates } from "@/lib/simpaisa/certs";
 import { getActiveContextState } from "@/lib/simpaisa/config";
+import { listSigningKeys } from "@/lib/simpaisa/keys";
 import { getCurrentUser, isAdmin } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +27,34 @@ export default async function RemittanceOverviewPage() {
   if (!(await isAdmin(user.id))) return <NotAdmin title="Remittance" />;
 
   const { environment, merchant } = await getActiveContextState("remittance");
+
+  // What a Send needs. Shown up front so a missing piece is not discovered on Send.
+  const [keys, certs] = merchant
+    ? await Promise.all([
+        listSigningKeys(merchant.id).catch(() => null),
+        listClientCertificates(merchant.id).catch(() => null),
+      ])
+    : [null, null];
+  const settings = merchant ? `/remittance/settings/merchants/${merchant.id}` : "/remittance/settings";
+  const checks: { ok: boolean; label: string; fix?: string; optional?: boolean }[] = [
+    { ok: Boolean(environment), label: "Active environment", fix: "/remittance/settings" },
+    { ok: Boolean(merchant), label: "Active merchant", fix: "/remittance/settings" },
+    {
+      ok: Boolean(serverEnv.simpaisaKek()),
+      label: "SIMPAISA_KEK set on the server (encrypts private keys)",
+    },
+    {
+      ok: keys === null ? false : keys.some((k) => k.is_active),
+      label: keys === null ? "Signing keys (run migration 0012 first)" : "Active signing key (needed for FX, register, remit, verify title)",
+      fix: settings,
+    },
+    {
+      ok: certs === null ? false : certs.some((c) => c.is_active),
+      label: environment?.requires_mtls ? "Client certificate (required on this environment)" : "Client certificate (only needed for production)",
+      fix: settings,
+      optional: !environment?.requires_mtls,
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -55,6 +86,36 @@ export default async function RemittanceOverviewPage() {
         <Link href="/remittance/settings" className="ml-auto underline">
           Change in Settings
         </Link>
+      </section>
+
+      <section className="card space-y-2">
+        <h2 className="font-medium">Ready to send?</h2>
+        <ul className="space-y-1 text-sm">
+          {checks.map((c) => (
+            <li key={c.label} className="flex items-center gap-2">
+              <span
+                className={
+                  c.ok
+                    ? "text-emerald-600"
+                    : c.optional
+                      ? "text-slate-400"
+                      : "text-rose-600"
+                }
+              >
+                {c.ok ? "✓" : c.optional ? "–" : "✗"}
+              </span>
+              <span>{c.label}</span>
+              {!c.ok && c.fix && (
+                <Link href={c.fix} className="text-xs underline">
+                  Fix
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-slate-500">
+          GET calls (purposes, banks, inquiry, balance) need only an environment and a merchant.
+        </p>
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

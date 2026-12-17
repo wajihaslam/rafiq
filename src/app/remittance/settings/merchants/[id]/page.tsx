@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import {
+  ClientCertificatesCard,
+  SigningKeysCard,
+  SimpaisaKeyCard,
+} from "@/components/console/MerchantCredentials";
 import { MerchantProfileForm } from "@/components/console/MerchantProfileForm";
 import { KindBadge } from "@/components/console/Notice";
 import { NotAdmin } from "@/components/console/NotAdmin";
+import { listClientCertificates } from "@/lib/simpaisa/certs";
 import { getMerchant, listEnvironments, NotFoundError } from "@/lib/simpaisa/config";
+import { getSimpaisaPublicKey, listSigningKeys } from "@/lib/simpaisa/keys";
 import { getCurrentUser, isAdmin } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +31,13 @@ export default async function MerchantPage({ params }: { params: Promise<{ id: s
   // A merchant on another product's environment does not belong on this page.
   if (!environment) notFound();
 
+  // Null when migration 0012 has not been run: the credential cards need it.
+  const credentials = await Promise.all([
+    listSigningKeys(merchant.id),
+    listClientCertificates(merchant.id),
+    getSimpaisaPublicKey(merchant.id),
+  ]).catch(() => null);
+
   return (
     <div className="max-w-3xl space-y-6">
       <div>
@@ -40,6 +54,23 @@ export default async function MerchantPage({ params }: { params: Promise<{ id: s
           on <span className="font-mono">{environment.base_url}</span>
         </p>
       </div>
+
+      {credentials ? (
+        <>
+          <SigningKeysCard merchantId={merchant.id} keys={credentials[0]} />
+          <ClientCertificatesCard
+            merchantId={merchant.id}
+            certificates={credentials[1]}
+            required={environment.requires_mtls}
+          />
+          <SimpaisaKeyCard merchantId={merchant.id} pem={credentials[2]} />
+        </>
+      ) : (
+        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+          Signing keys and certificates need migration{" "}
+          <code>0012_simpaisa_keys_certs_remittances.sql</code>. Run it in the Supabase SQL editor.
+        </p>
+      )}
 
       <section className="card space-y-4">
         <h2 className="font-medium">Profile</h2>
