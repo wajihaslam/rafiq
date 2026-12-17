@@ -45,7 +45,7 @@ export default async function WalletsPage() {
           inquired about, refunded or delinked on its own. A linked wallet stays
           usable for one year.{" "}
           <Link
-            href="/orders?track=tokenization"
+            href="/collection/payments?track=tokenization"
             className="text-brand-600 hover:underline"
           >
             See all tokenization activity

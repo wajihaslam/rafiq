@@ -88,7 +88,7 @@ export function JcFinalizer({
         <p className="text-xs text-slate-400">Gateway status {redirectStatus}</p>
       )}
       {state !== "working" && (
-        <Link href="/wallets" className="btn-primary w-fit">
+        <Link href="/collection/wallets" className="btn-primary w-fit">
           Back to wallets
         </Link>
       )}

@@ -44,11 +44,11 @@ export default async function ShopPage() {
               ? "verify, inquire, refund"
               : "the flow is not configured yet"}
           .{" "}
-          <Link href="/subscriptions" className="text-brand-600 hover:underline">
+          <Link href="/collection/plans" className="text-brand-600 hover:underline">
             See subscription plans
           </Link>
           , or{" "}
-          <Link href="/wallets" className="text-brand-600 hover:underline">
+          <Link href="/collection/wallets" className="text-brand-600 hover:underline">
             charge a saved wallet
           </Link>
           .

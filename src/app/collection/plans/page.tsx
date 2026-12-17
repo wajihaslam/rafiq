@@ -128,7 +128,7 @@ export default async function SubscriptionsPage() {
 
       {!user && (
         <p className="card text-sm text-slate-500">
-          <Link href="/login?next=/subscriptions" className="text-brand-600 hover:underline">
+          <Link href="/login?next=/collection/plans" className="text-brand-600 hover:underline">
             Sign in
           </Link>{" "}
           to subscribe a wallet number to a plan.
@@ -169,7 +169,7 @@ export default async function SubscriptionsPage() {
 
               {!user ? (
                 <Link
-                  href="/login?next=/subscriptions"
+                  href="/login?next=/collection/plans"
                   className="btn-primary w-fit"
                 >
                   Sign in to subscribe

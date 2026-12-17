@@ -4,11 +4,19 @@ import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
 import { publicEnv } from "@/lib/env";
 
 /**
- * `/subscriptions` is deliberately absent: the plans page is a shop window and
- * renders for signed-out visitors, swapping the subscribe control for a sign-in
- * link. The API routes behind it still require a user.
+ * `/collection` (the shop) and `/collection/plans` are deliberately absent:
+ * they are a shop window and render for signed-out visitors, swapping the
+ * subscribe control for a sign-in link. The API routes behind them still
+ * require a user.
  */
-const PROTECTED = ["/orders", "/wallets", "/pay", "/collection/settings", "/remittance", "/logs"];
+const PROTECTED = [
+  "/collection/payments",
+  "/collection/wallets",
+  "/collection/settings",
+  "/pay",
+  "/remittance",
+  "/logs",
+];
 
 /**
  * Refreshes the Supabase session cookie on every request — Server Components

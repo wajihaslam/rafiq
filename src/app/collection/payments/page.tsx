@@ -59,7 +59,7 @@ export default async function PaymentsPage({
         {tabs.map((tab) => (
           <Link
             key={tab.id}
-            href={tab.id === "one_time" ? "/orders" : `/orders?track=${tab.id}`}
+            href={tab.id === "one_time" ? "/collection/payments" : `/collection/payments?track=${tab.id}`}
             className={track === tab.id ? "btn-primary" : "btn-ghost"}
           >
             {tab.label}
@@ -72,7 +72,7 @@ export default async function PaymentsPage({
         oneTime.length === 0 ? (
           <p className="card text-sm text-slate-500">
             No one-time payments yet.{" "}
-            <Link href="/" className="underline">
+            <Link href="/collection" className="underline">
               Pay for something from the shop
             </Link>
             .
@@ -83,7 +83,7 @@ export default async function PaymentsPage({
               <li key={row.orderId} className="card space-y-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
-                    href={`/orders/${row.orderId}`}
+                    href={`/collection/payments/${row.orderId}`}
                     className="min-w-40 flex-1 hover:underline"
                   >
                     <p className="font-medium">{row.orderRef}</p>
@@ -126,7 +126,7 @@ export default async function PaymentsPage({
       ) : tokens.length === 0 ? (
         <p className="card text-sm text-slate-500">
           No wallets linked yet.{" "}
-          <Link href="/wallets" className="underline">
+          <Link href="/collection/wallets" className="underline">
             Link one
           </Link>{" "}
           to charge it without an OTP.
@@ -176,7 +176,7 @@ export default async function PaymentsPage({
                         className="flex flex-wrap items-center gap-3 px-3 py-2.5"
                       >
                         <Link
-                          href={`/orders/${charge.orderId}`}
+                          href={`/collection/payments/${charge.orderId}`}
                           className="min-w-32 flex-1 text-sm hover:underline"
                         >
                           {charge.orderRef}

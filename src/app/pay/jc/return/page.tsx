@@ -59,7 +59,7 @@ export default async function JcReturnPage({
               ? "This wallet is already linked to your account."
               : `We could not complete the link${status ? `: ${codeMessage(status)}` : "."}`}
           </p>
-          <Link href="/wallets" className="btn-primary w-fit">
+          <Link href="/collection/wallets" className="btn-primary w-fit">
             Back to wallets
           </Link>
         </div>

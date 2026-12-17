@@ -82,7 +82,7 @@ export default async function OrderPage({
     <div className="max-w-2xl space-y-6">
       <div>
         <Link
-          href={tokenized ? "/orders?track=tokenization" : "/orders"}
+          href={tokenized ? "/collection/payments?track=tokenization" : "/collection/payments"}
           className="text-sm text-slate-500 hover:underline"
         >
           ← All payments
