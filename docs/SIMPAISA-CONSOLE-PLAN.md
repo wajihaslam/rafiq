@@ -205,3 +205,17 @@ These go into `docs/simpaisa/README.md`.
 - **BD list-by-code** query param is `routingNo` in the path and `routingNum` in the table.
 - The Inquiry response has no status/message wrapper, and Balance uses hyphenated keys.
 - "2048 bits with pkcs8 padding": PKCS#8 is a key *encoding*. The padding is assumed to be PKCS#1 v1.5.
+
+## Status (2026-12-17)
+
+Built: phases 1–6, with the tabs and Remittance screens brought forward on request.
+
+Where the build differs from the plan above:
+
+- **One migration, 0012**, holds signing keys, client certificates, the remittances ledger and the api_logs columns (planned as 0012–0014), so there is one SQL file to run.
+- **One route, `POST /api/remittance/[op]`**, runs every operation, with `dryRun` for Preview. The operation list in `src/lib/simpaisa/remittance/operations.ts` drives both the forms and the server validation.
+- **Client certificates are PEM only.** A .p12 / .pfx is split with openssl first (commands shown on the upload form). Node cannot read a PKCS#12 bundle's certificate details without an extra dependency.
+- **The SHA-2 certificate-signature requirement is not checked** on upload; Node does not expose the signature algorithm.
+- **Purpose codes** come from the documented reference table as suggestions; the live list is on the Purposes screen.
+
+Still open: the questions above, the postback handler (design only), and the egress proxy (refuses if `SIMPAISA_EGRESS_PROXY_URL` is set).
